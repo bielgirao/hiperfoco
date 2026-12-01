@@ -13,10 +13,10 @@
   --ink: #ecebe7;
   --sage: #9bc49b;
 
-  --display: "Red Hat Display Variable", "Red Hat Display", system-ui, sans-serif;
-  --text: "Red Hat Text Variable", "Red Hat Text", system-ui, sans-serif;
-  --mono: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, monospace;
-  --serif: "Literata Variable", "Literata", Georgia, serif;
+  --display: var(--font-display), system-ui, sans-serif;
+  --text: var(--font-text), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+  --serif: var(--font-serif), Georgia, serif;
 
   --column: 680px;
   --gutter: clamp(20px, 5vw, 120px);
@@ -105,6 +105,55 @@ kbd {
 }
 .linkish:hover {
   color: var(--ink);
+}
+
+/* ---------- Entrada calma (ver BOOT em app/layout.tsx) ---------- */
+html.is-booting body {
+  opacity: 0;
+}
+html.is-ready body {
+  animation: page-in 0.45s var(--ease) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Se demorar, os cantos de foco aparecem pulsando no centro */
+html.is-booting::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  --fl: 12px;
+  --fw: 2px;
+  --fc: var(--sage);
+  background:
+    linear-gradient(var(--fc) 0 0) top left / var(--fl) var(--fw),
+    linear-gradient(var(--fc) 0 0) top left / var(--fw) var(--fl),
+    linear-gradient(var(--fc) 0 0) top right / var(--fl) var(--fw),
+    linear-gradient(var(--fc) 0 0) top right / var(--fw) var(--fl),
+    linear-gradient(var(--fc) 0 0) bottom left / var(--fl) var(--fw),
+    linear-gradient(var(--fc) 0 0) bottom left / var(--fw) var(--fl),
+    linear-gradient(var(--fc) 0 0) bottom right / var(--fl) var(--fw),
+    linear-gradient(var(--fc) 0 0) bottom right / var(--fw) var(--fl);
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: boot-focus 1.2s ease-in-out 0.35s infinite;
+}
+@keyframes boot-focus {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(1.12);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .skip {

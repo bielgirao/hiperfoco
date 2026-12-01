@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
-// Fontes empacotadas pelo npm (@fontsource): o build não depende de baixar nada do Google
-import "@fontsource-variable/red-hat-display";
-import "@fontsource-variable/red-hat-text";
-import "@fontsource-variable/red-hat-mono";
-import "@fontsource-variable/literata";
-import "@fontsource-variable/literata/wght-italic.css";
-
 import { siteUrl } from "@/lib/posts";
 import { RSS_ALTERNATE, SITE } from "@/lib/seo";
+import { display, mono, serif, text } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -46,9 +40,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0f0f0e", colorScheme: "dark" };
 
+/**
+ * Entrada calma: a página fica invisível até as fontes chegarem (no máximo ~1,2 s),
+ * depois aparece num fade. Se passar de ~350 ms, os cantos de foco pulsam no centro.
+ * Sem JS a classe nunca é colocada, então nada fica escondido.
+ */
+const BOOT = `(function(){var d=document.documentElement;d.classList.add("is-booting");var done=false;function show(){if(done)return;done=true;d.classList.remove("is-booting");d.classList.add("is-ready")}setTimeout(show,1200);function wait(){requestAnimationFrame(function(){if(document.fonts&&document.fonts.ready){document.fonts.ready.then(show)}else{show()}})}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",wait)}else{wait()}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html
+      lang="pt-BR"
+      className={`${display.variable} ${text.variable} ${mono.variable} ${serif.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
       <body>{children}</body>
     </html>
   );
