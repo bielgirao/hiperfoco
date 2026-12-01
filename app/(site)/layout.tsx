@@ -6,7 +6,7 @@ import { RadioProvider } from "@/components/radio/RadioProvider";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RadioProvider mediaBase={process.env.RADIO_BASE_URL ?? ""}>
+    <RadioProvider mediaBase={process.env.RADIO_BASE_URL ?? process.env.S3_PUBLIC_URL ?? ""}>
       <SmoothScroll />
       <a href="#conteudo" className="skip">
         pular para o conteúdo
