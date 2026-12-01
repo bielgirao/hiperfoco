@@ -8,14 +8,40 @@ import "@fontsource-variable/literata";
 import "@fontsource-variable/literata/wght-italic.css";
 
 import { siteUrl } from "@/lib/posts";
+import { RSS_ALTERNATE, SITE } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "hiperfoco.blog", template: "%s · hiperfoco.blog" },
-  description: "Notas de um dev com TDAH: foco, esquecimento, hiperfoco e as gambiarras que funcionam.",
-  alternates: { types: { "application/rss+xml": "/rss.xml" } },
-  openGraph: { siteName: "hiperfoco.blog", locale: "pt_BR", type: "website" },
+  title: { default: SITE.title, template: "%s · hiperfoco.blog" },
+  description: SITE.description,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.author.name, url: SITE.author.url }],
+  creator: SITE.author.name,
+  keywords: SITE.keywords,
+  // Canonical fica em cada página (o `alternates` de uma página substitui o daqui)
+  alternates: { types: RSS_ALTERNATE },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    title: SITE.title,
+    description: SITE.description,
+    url: "/",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "hiper[foco].blog — notas de um dev com TDAH" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+    images: ["/og.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = { themeColor: "#0f0f0e", colorScheme: "dark" };

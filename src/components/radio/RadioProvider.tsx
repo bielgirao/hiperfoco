@@ -46,7 +46,9 @@ const nextId = (id: string) => {
   return STATIONS[(i + 1) % STATIONS.length].id;
 };
 
-export function RadioProvider({ children }: { children: React.ReactNode }) {
+export function RadioProvider({ children, mediaBase = "" }: { children: React.ReactNode; mediaBase?: string }) {
+  // Áudios servidos do R2 quando RADIO_BASE_URL está definido; senão, de /public
+  const media = useCallback((path: string) => (mediaBase ? `${mediaBase.replace(/\/$/, "")}${path}` : path), [mediaBase]);
   const [stationId, setStationId] = useState(STATIONS[0].id);
   const [volume, setVolumeState] = useState(0.35);
   const [rain, setRainState] = useState(false);
@@ -106,10 +108,10 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
       setError(`“${target.name}” não carregou; pulei pra próxima.`);
       startTrack(nextId(target.id));
     };
-    audio.src = target.src;
+    audio.src = media(target.src);
     audio.volume = volumeRef.current;
     audio.play().catch(() => {});
-  }, []);
+  }, [media]);
 
   const stop = useCallback(() => {
     const audio = audioRef.current;
@@ -171,7 +173,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       src?.disconnect();
     };
-    (rainBufferRef.current ??= fetch(RAIN_SRC)
+    (rainBufferRef.current ??= fetch(media(RAIN_SRC))
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.arrayBuffer();
@@ -189,7 +191,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
         rainBufferRef.current = null;
         if (!cancelled) stopRainRef.current = startNoise(ctx, "rain", gainNode);
       });
-  }, [playing, rain, audioCtx]);
+  }, [playing, rain, audioCtx, media]);
 
   const setVolume = useCallback((v: number) => {
     setVolumeState(v);

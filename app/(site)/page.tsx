@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
+import { jsonLd, RSS_ALTERNATE, websiteJsonLd } from "@/lib/seo";
 import { FooterLinks } from "@/components/FooterLinks";
 import { Markdown } from "@/components/Markdown";
 import { getHomeContent } from "@/lib/content";
@@ -8,11 +10,16 @@ import { formatDate, readingMinutes } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/", types: RSS_ALTERNATE },
+};
+
 export default async function HomePage() {
   const [posts, home] = await Promise.all([getPublishedPosts(), getHomeContent()]);
 
   return (
     <div className="column">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteJsonLd()) }} />
       <section className="intro">
         {home.label && <p className="label">{home.label}</p>}
         <h1>{home.title}</h1>

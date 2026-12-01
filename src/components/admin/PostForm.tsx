@@ -208,12 +208,12 @@ export function PostForm({ post, saved }: { post?: PostInput; saved?: boolean })
             checklist
           </button>
           <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}>
-            {uploading ? "enviando…" : "imagem"}
+            {uploading ? "enviando…" : "imagem / áudio"}
           </button>
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/*,audio/*"
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];

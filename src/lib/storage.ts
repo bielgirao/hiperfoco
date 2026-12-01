@@ -26,14 +26,26 @@ function getClient(): S3Client {
   return client;
 }
 
-export function buildObjectKey(filename: string): string {
-  const safe = filename.toLowerCase().replace(/[^a-z0-9.-]/g, "-").replace(/-+/g, "-");
-  return `posts/${crypto.randomUUID()}-${safe}`;
+export function buildObjectKey(filename: string, folder: "images" | "audio" = "images"): string {
+  const safe = filename
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.-]/g, "-")
+    .replace(/-+/g, "-");
+  return `posts/${folder}/${crypto.randomUUID().slice(0, 8)}-${safe}`;
 }
 
 export async function uploadObject(key: string, body: Buffer, contentType: string) {
   await getClient().send(
-    new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }),
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      // Nome com hash: pode ficar em cache "pra sempre"
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
   );
   return `${publicUrl}/${key}`;
 }
