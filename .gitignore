@@ -12,3 +12,6 @@ next-env.d.ts
 .env
 .env*.local
 !.env.example
+
+# Áudios da rádio ficam no R2 (npm run media:upload); a cópia local não vai pro git
+public/radio/**/*.mp3

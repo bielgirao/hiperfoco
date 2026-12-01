@@ -11,8 +11,15 @@ A lista de cada estação, com o link da página de cada faixa, fica em `src/lib
 Só use faixas CC0 ou CC BY. Pixabay não serve: a licença proíbe distribuir o arquivo
 "standalone", que é exatamente o que uma rádio faz.
 
-Se o repositório ficar pesado, suba a pasta pro R2 e troque o prefixo `/radio/holiznacc0/`
-das faixas pela URL pública do bucket.
+## Onde os arquivos ficam
+
+Os MP3 **não vão para o git** (`.gitignore`). Eles moram no bucket R2 `hiperfoco-media`, nas
+mesmas chaves (`radio/...`), servidos por `https://media.hiperfoco.blog`. O site toca de lá
+sempre que `S3_PUBLIC_URL` (ou `RADIO_BASE_URL`) está definido.
+
+Para trocar ou adicionar uma faixa: coloque o arquivo nesta pasta, ajuste
+`src/lib/radio-stations.ts` e rode `npm run media:upload` (envia só o que ainda não está no
+bucket). Uma cópia local dos arquivos fica na máquina de quem fez o upload.
 
 ## Chuva
 
