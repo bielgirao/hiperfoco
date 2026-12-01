@@ -615,6 +615,22 @@ html[data-focus="on"] .radio-panel {
   line-height: 1.75;
   color: var(--soft);
 }
+.lead p {
+  margin: 0;
+}
+.lead p + p {
+  margin-top: 1em;
+}
+.lead a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--sage);
+  text-underline-offset: 4px;
+}
+.lead strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 .list-head {
   display: flex;
   justify-content: space-between;

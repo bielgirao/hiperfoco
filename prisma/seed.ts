@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
+const isProd = process.env.NODE_ENV === "production";
 
 const SAMPLE = `Era uma terça. Eu sei que era terça porque foi a última coisa que eu soube com certeza antes de abrir o editor. O bug era pequeno, daqueles que você jura que resolve antes do almoço. Não almocei.
 
@@ -25,23 +26,28 @@ Hoje eu trato esses picos como trato um servidor em produção: com limites. Nã
 
 Se você chegou até aqui sem abrir outra aba: obrigado. Sei que não é pouco.`;
 
+/**
+ * Cria o admin na primeira vez (ADMIN_EMAIL / ADMIN_PASSWORD).
+ * Roda a cada start em produção, mas NUNCA sobrescreve a senha de um admin que já existe:
+ * depois do primeiro login a senha é trocada pelo próprio painel.
+ */
 async function main() {
-  const email = process.env.ADMIN_EMAIL;
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
+
   if (!email || !password) {
-    throw new Error("Defina ADMIN_EMAIL e ADMIN_PASSWORD para criar o admin.");
+    console.log("seed: ADMIN_EMAIL/ADMIN_PASSWORD não definidos, nada a fazer.");
+  } else if (await prisma.user.findUnique({ where: { email } })) {
+    console.log(`seed: admin ${email} já existe, senha mantida.`);
+  } else {
+    await prisma.user.create({
+      data: { email, passwordHash: await bcrypt.hash(password, 12), name: "Gabriel" },
+    });
+    console.log(`seed: admin ${email} criado.`);
   }
 
-  const passwordHash = await bcrypt.hash(password, 12);
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: { passwordHash },
-    create: { email, passwordHash, name: "Gabriel" },
-  });
-  console.log(`Admin pronto: ${user.email}`);
-
-  // Post de exemplo só quando o banco ainda não tem nenhum texto
-  if ((await prisma.post.count()) === 0) {
+  // Texto de exemplo só em desenvolvimento
+  if (!isProd && (await prisma.post.count()) === 0) {
     await prisma.post.create({
       data: {
         slug: "o-dia-em-que-o-hiperfoco-entregou-o-projeto",
@@ -53,7 +59,7 @@ async function main() {
         publishedAt: new Date(),
       },
     });
-    console.log("Post de exemplo criado.");
+    console.log("seed: post de exemplo criado.");
   }
 }
 

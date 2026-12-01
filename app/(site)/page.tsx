@@ -1,24 +1,26 @@
 import Link from "next/link";
 
 import { FooterLinks } from "@/components/FooterLinks";
+import { Markdown } from "@/components/Markdown";
+import { getHomeContent } from "@/lib/content";
 import { getPublishedPosts } from "@/lib/posts";
 import { formatDate, readingMinutes } from "@/lib/text";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const posts = await getPublishedPosts();
+  const [posts, home] = await Promise.all([getPublishedPosts(), getHomeContent()]);
 
   return (
     <div className="column">
       <section className="intro">
-        <p className="label">oi, eu sou o Gabriel</p>
-        <h1>O mundo some. Sobra só o problema. Escrevo sobre o que acontece antes e depois disso.</h1>
-        <p className="lead">
-          Sou dev e tenho TDAH. O hiperfoco já me fez entregar projetos impossíveis e esquecer de almoçar por três
-          dias. Aqui escrevo sobre foco, esquecimento, rotina e as gambiarras que funcionam pra mim — devagar, sem
-          pressa de terminar.
-        </p>
+        {home.label && <p className="label">{home.label}</p>}
+        <h1>{home.title}</h1>
+        {home.lead && (
+          <div className="lead">
+            <Markdown source={home.lead} />
+          </div>
+        )}
       </section>
 
       <div className="list-head">

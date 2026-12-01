@@ -38,6 +38,13 @@ model Post {
   @@index([status, publishedAt])
 }
 
+/// Textos editáveis do site (topo da home, página sobre). `value` é JSON.
+model SiteContent {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
 model Subscriber {
   id             String    @id @default(cuid())
   email          String    @unique

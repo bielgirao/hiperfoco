@@ -1,6 +1,6 @@
 import { getPublishedPosts, siteUrl } from "@/lib/posts";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
