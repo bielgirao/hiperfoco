@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Literata, Red_Hat_Display, Red_Hat_Mono, Red_Hat_Text } from "next/font/google";
+
+// Fontes empacotadas pelo npm (@fontsource): o build não depende de baixar nada do Google
+import "@fontsource-variable/red-hat-display";
+import "@fontsource-variable/red-hat-text";
+import "@fontsource-variable/red-hat-mono";
+import "@fontsource-variable/literata";
+import "@fontsource-variable/literata/wght-italic.css";
 
 import { siteUrl } from "@/lib/posts";
 import "./globals.css";
-
-const display = Red_Hat_Display({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-display" });
-const text = Red_Hat_Text({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-text" });
-const mono = Red_Hat_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
-const serif = Literata({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-serif" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -21,7 +22,7 @@ export const viewport: Viewport = { themeColor: "#0f0f0e", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${display.variable} ${text.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="pt-BR">
       <body>{children}</body>
     </html>
   );

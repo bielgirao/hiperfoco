@@ -13,10 +13,10 @@
   --ink: #ecebe7;
   --sage: #9bc49b;
 
-  --display: var(--font-display), "Red Hat Display", system-ui, sans-serif;
-  --text: var(--font-text), "Red Hat Text", system-ui, sans-serif;
-  --mono: var(--font-mono), "Red Hat Mono", ui-monospace, monospace;
-  --serif: var(--font-serif), "Literata", Georgia, serif;
+  --display: "Red Hat Display Variable", "Red Hat Display", system-ui, sans-serif;
+  --text: "Red Hat Text Variable", "Red Hat Text", system-ui, sans-serif;
+  --mono: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, monospace;
+  --serif: "Literata Variable", "Literata", Georgia, serif;
 
   --column: 680px;
   --gutter: clamp(20px, 5vw, 120px);
