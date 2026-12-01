@@ -41,25 +41,32 @@ async function exists(key: string, size: number) {
   }
 }
 
-let sent = 0;
-let skipped = 0;
-for await (const file of walk(path.join(ROOT, "radio"))) {
-  const key = path.relative(ROOT, file).split(path.sep).join("/");
-  const { size } = await stat(file);
-  if (await exists(key, size)) {
-    skipped++;
-    continue;
+async function main() {
+  let sent = 0;
+  let skipped = 0;
+  for await (const file of walk(path.join(ROOT, "radio"))) {
+    const key = path.relative(ROOT, file).split(path.sep).join("/");
+    const { size } = await stat(file);
+    if (await exists(key, size)) {
+      skipped++;
+      continue;
+    }
+    await client.send(
+      new PutObjectCommand({
+        Bucket: S3_BUCKET,
+        Key: key,
+        Body: await readFile(file),
+        ContentType: TYPES[path.extname(file).toLowerCase()],
+        CacheControl: "public, max-age=2592000",
+      }),
+    );
+    sent++;
+    console.log(`enviado: ${key} (${(size / 1024 / 1024).toFixed(1)} MB)`);
   }
-  await client.send(
-    new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: key,
-      Body: await readFile(file),
-      ContentType: TYPES[path.extname(file).toLowerCase()],
-      CacheControl: "public, max-age=2592000",
-    }),
-  );
-  sent++;
-  console.log(`enviado: ${key} (${(size / 1024 / 1024).toFixed(1)} MB)`);
+  console.log(`pronto: ${sent} enviados, ${skipped} já estavam lá.`);
 }
-console.log(`pronto: ${sent} enviados, ${skipped} já estavam lá.`);
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});
